@@ -129,3 +129,12 @@ mvn clean test
 
 
 
+
+
+## Fichier `.env`
+
+Le fichier `.env` n'est pas versionné. Avant le premier lancement, dans `back/`, copier le modèle :
+
+```powershell
+Copy-Item .env.example .env
+```
