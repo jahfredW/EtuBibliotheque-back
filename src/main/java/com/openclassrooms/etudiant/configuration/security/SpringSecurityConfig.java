@@ -52,6 +52,8 @@ public class SpringSecurityConfig {
                         .requestMatchers("/actuator/**").permitAll()
                         .requestMatchers("/api/register", "/api/login").permitAll()
                         // Others protected routes will be added here.
+                        // Documentation de l'API (Swagger)
+                        .requestMatchers("/swagger-ui.html", "/swagger-ui/**", "/v3/api-docs/**").permitAll()
                         .anyRequest().authenticated()
                 )
                 // .addFilterBefore(authenticationFilter, UsernamePasswordAuthenticationFilter.class)
