@@ -2,7 +2,7 @@ spring:
   application:
     name: etudiant-backend
   jpa:
-    show-sql: true
+    show-sql: false
     hibernate:
       ddl-auto: update
   datasource:
@@ -28,8 +28,10 @@ logging:
       openclassrooms:
         etudiant: info
 
+# configure actuator
 management:
   endpoints:
     web:
       exposure:
-        include: '*'
+        # seul l'état de santé est exposé, car /actuator est accessible sans connexion
+        include: health
