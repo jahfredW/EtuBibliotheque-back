@@ -112,28 +112,36 @@ Pour exécuter les tests Junit, il faut :
 - dans une console, se placer à la racine du projet et exécuter la commande Maven suivante :
 
 ```
-mvn clean test
+./mvnw clean verify surefire-report:report-only
 ```
+
+La commande `verify` échoue sous 80 % de couverture (JaCoCo, lignes et branches).
+
+Rapports livrés (à ouvrir dans un navigateur) :
+
+| Rapport | Fichier |
+| --- | --- |
+| Tests JUnit | `rapports/tests/surefire.html` |
+| Couverture JaCoCo | `rapports/couverture/index.html` |
 
 ## Fonctionnalités portées
 
-    - API de création d'un utilisateur (agent de la bibliothèque)
-    - API d'authentification d'un utilisateur (à faire)
-    - APIs CRUD des étudiants de la bibliothèque (à faire)
+| Route | Rôle | Accès |
+| --- | --- | --- |
+| `POST /api/register` | créer un compte agent | public |
+| `POST /api/login` | se connecter et recevoir un token JWT | public |
+| `GET /api/student` | liste des étudiants | token |
+| `GET /api/student/{id}` | détail d'un étudiant | token |
+| `POST /api/student` | ajouter un étudiant | token |
+| `PUT /api/student/{id}` | modifier un étudiant | token |
+| `DELETE /api/student/{id}` | supprimer un étudiant | token |
 
-
-## Écrans ou blocs concernés
-    - Ecran xxx
-    - Ecran xxx
-    - Ecran xxx
-
-
-
-
+Le token se transmet dans l'en-tête `Authorization: Bearer <token>`.
+Les écrans correspondants sont dans le dépôt front.
 
 ## Fichier `.env`
 
-Le fichier `.env` n'est pas versionné. Avant le premier lancement, dans `back/`, copier le modèle :
+Le fichier `.env` n'est pas versionné. Avant le premier lancement, à la racine du projet, copier le modèle :
 
 ```powershell
 Copy-Item .env.example .env

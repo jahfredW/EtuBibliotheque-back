@@ -1,0 +1,99 @@
+{
+  "info": {
+    "name": "EtuBibliothèque",
+    "description": "Routes du back (inscription, connexion, CRUD étudiants). Variables : baseUrl, login, password, token, studentId. Lancer d'abord Login : son script range le token dans la variable de collection, les autres requêtes l'utilisent (onglet Authorization, Bearer {{token}}).",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [{ "key": "token", "value": "{{token}}", "type": "string" }]
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:8080" },
+    { "key": "login", "value": "agent-test" },
+    { "key": "password", "value": "" },
+    { "key": "token", "value": "" },
+    { "key": "studentId", "value": "1" }
+  ],
+  "item": [
+    {
+      "name": "Register (public)",
+      "request": {
+        "auth": { "type": "noauth" },
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "url": "{{baseUrl}}/api/register",
+        "body": { "mode": "raw", "raw": "{\n  \"firstName\": \"Test\",\n  \"lastName\": \"Agent\",\n  \"login\": \"{{login}}\",\n  \"password\": \"{{password}}\"\n}" }
+      }
+    },
+    {
+      "name": "Login (public, range le token)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "// stocke le token renvoyé pour les requêtes suivantes",
+              "pm.test('200', () => pm.response.to.have.status(200));",
+              "pm.collectionVariables.set('token', pm.response.json().token);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "auth": { "type": "noauth" },
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "url": "{{baseUrl}}/api/login",
+        "body": { "mode": "raw", "raw": "{\n  \"login\": \"{{login}}\",\n  \"password\": \"{{password}}\"\n}" }
+      }
+    },
+    {
+      "name": "Student - créer (201)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('201', () => pm.response.to.have.status(201));",
+              "pm.collectionVariables.set('studentId', pm.response.json().id);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "url": "{{baseUrl}}/api/student",
+        "body": { "mode": "raw", "raw": "{\n  \"firstName\": \"Ada\",\n  \"lastName\": \"Lovelace\",\n  \"email\": \"ada@example.com\"\n}" }
+      }
+    },
+    {
+      "name": "Student - lister (200)",
+      "request": { "method": "GET", "url": "{{baseUrl}}/api/student" }
+    },
+    {
+      "name": "Student - détail (200)",
+      "request": { "method": "GET", "url": "{{baseUrl}}/api/student/{{studentId}}" }
+    },
+    {
+      "name": "Student - modifier (200)",
+      "request": {
+        "method": "PUT",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "url": "{{baseUrl}}/api/student/{{studentId}}",
+        "body": { "mode": "raw", "raw": "{\n  \"firstName\": \"Ada\",\n  \"lastName\": \"Byron\",\n  \"email\": \"ada@example.com\"\n}" }
+      }
+    },
+    {
+      "name": "Student - supprimer (204)",
+      "request": { "method": "DELETE", "url": "{{baseUrl}}/api/student/{{studentId}}" }
+    },
+    {
+      "name": "Student - sans token (401)",
+      "request": { "auth": { "type": "noauth" }, "method": "GET", "url": "{{baseUrl}}/api/student" }
+    }
+  ]
+}
