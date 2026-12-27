@@ -117,12 +117,12 @@ Pour exécuter les tests Junit, il faut :
 
 La commande `verify` échoue sous 80 % de couverture (JaCoCo, lignes et branches).
 
-Rapports livrés (à ouvrir dans un navigateur) :
+Rapports livrés (liens vers les pages publiées, ou fichiers à ouvrir dans un navigateur) :
 
 | Rapport | Fichier |
 | --- | --- |
-| Tests JUnit | `rapports/tests/surefire.html` |
-| Couverture JaCoCo | `rapports/couverture/index.html` |
+| Tests JUnit | [rapports/tests/surefire.html](https://jahfredw.github.io/EtuBibliotheque-back/rapports/tests/surefire.html) |
+| Couverture JaCoCo | [rapports/couverture/index.html](https://jahfredw.github.io/EtuBibliotheque-back/rapports/couverture/index.html) |
 
 ## Fonctionnalités portées
 
