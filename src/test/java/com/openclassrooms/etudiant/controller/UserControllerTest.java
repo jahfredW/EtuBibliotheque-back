@@ -22,8 +22,11 @@ import org.testcontainers.junit.jupiter.Testcontainers;
 
 import static org.springframework.test.web.servlet.result.MockMvcResultHandlers.print;
 
+// démarre toute l'application Spring (tous les beans)
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
+// fournit MockMvc
 @AutoConfigureMockMvc
+// démarre et arrête les conteneurs déclarés avec @Container
 @Testcontainers
 public class UserControllerTest {
 
@@ -33,7 +36,7 @@ public class UserControllerTest {
     private static final String LOGIN = "login";
     private static final String PASSWORD = "password";
 
-
+    // Vrai conteneur que Docker lance pendant les tests, et supprime après
     @Container
     static MySQLContainer mySQLContainer = new MySQLContainer("mysql:latest");
 
@@ -46,6 +49,7 @@ public class UserControllerTest {
     @Autowired
     private MockMvc mockMvc;
 
+    // On branche Spring sur le conteneur, en lui passant ses identifiants
     @DynamicPropertySource
     static void configureTestProperties(DynamicPropertyRegistry registry) {
         registry.add("spring.datasource.url", () -> mySQLContainer.getJdbcUrl());
@@ -60,6 +64,7 @@ public class UserControllerTest {
         userRepository.deleteAll();
     }
 
+    // inscription sans les champs obligatoires : 400
     @Test
     public void registerUserWithoutRequiredData() throws Exception {
         // GIVEN
@@ -74,6 +79,7 @@ public class UserControllerTest {
                 .andExpect(MockMvcResultMatchers.status().isBadRequest());
     }
 
+    // inscription avec un login déjà pris : 400
     @Test
     public void registerAlreadyExistUser() throws Exception {
         // GIVEN
@@ -99,6 +105,7 @@ public class UserControllerTest {
                 .andExpect(MockMvcResultMatchers.status().isBadRequest());
     }
 
+    // inscription valide : 201
     @Test
     public void registerUserSuccessful() throws Exception {
         // GIVEN

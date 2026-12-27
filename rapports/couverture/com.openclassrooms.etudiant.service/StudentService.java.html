@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="fr"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>StudentService.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">etudiant-backend</a> &gt; <a href="index.source.html" class="el_package">com.openclassrooms.etudiant.service</a> &gt; <span class="el_source">StudentService.java</span></div><h1>StudentService.java</h1><pre class="source lang-java linenums">package com.openclassrooms.etudiant.service;
+
+import com.openclassrooms.etudiant.dto.StudentDTO;
+import com.openclassrooms.etudiant.entities.Student;
+import com.openclassrooms.etudiant.mapper.StudentDtoMapper;
+import com.openclassrooms.etudiant.repository.StudentRepository;
+import jakarta.persistence.EntityNotFoundException;
+import jakarta.transaction.Transactional;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.stereotype.Service;
+import org.springframework.util.Assert;
+
+import java.util.List;
+
+// Le service reçoit et renvoie des DTO : les entités ne sortent pas de la couche service
+<span class="fc" id="L17">@Slf4j</span>
+@Service
+@Transactional
+@RequiredArgsConstructor
+public class StudentService {
+    private final StudentRepository studentRepository;
+    private final StudentDtoMapper studentDtoMapper;
+
+    public StudentDTO createStudent(StudentDTO studentDTO) {
+<span class="fc" id="L26">        Assert.notNull(studentDTO, &quot;Student must not be null&quot;);</span>
+<span class="fc" id="L27">        log.info(&quot;Create new student&quot;);</span>
+
+<span class="fc bfc" id="L29" title="All 2 branches covered.">        if (studentRepository.existsByEmail(studentDTO.getEmail())) {</span>
+<span class="fc" id="L30">            throw new IllegalArgumentException(&quot;Student with email &quot; + studentDTO.getEmail() + &quot; already exists&quot;);</span>
+        }
+<span class="fc" id="L32">        Student saved = studentRepository.save(studentDtoMapper.toEntity(studentDTO));</span>
+<span class="fc" id="L33">        return studentDtoMapper.toDto(saved);</span>
+    }
+
+    public List&lt;StudentDTO&gt; findAll() {
+<span class="fc" id="L37">        return studentDtoMapper.toDtos(studentRepository.findAll());</span>
+    }
+
+    public StudentDTO findById(Long id) {
+<span class="fc" id="L41">        return studentDtoMapper.toDto(getStudentOrThrow(id));</span>
+    }
+
+    public StudentDTO updateStudent(Long id, StudentDTO changes) {
+<span class="fc" id="L45">        Student existing = getStudentOrThrow(id);</span>
+
+        // un autre étudiant ne doit pas déjà porter ce mail
+<span class="fc bfc" id="L48" title="All 2 branches covered.">        if (studentRepository.existsByEmailAndIdNot(changes.getEmail(), id)) {</span>
+<span class="fc" id="L49">            throw new IllegalArgumentException(&quot;Student with email &quot; + changes.getEmail() + &quot; already exists&quot;);</span>
+        }
+
+        // on garde l'id et les dates de l'étudiant existant, seuls les champs saisis changent
+<span class="fc" id="L53">        existing.setFirstName(changes.getFirstName());</span>
+<span class="fc" id="L54">        existing.setLastName(changes.getLastName());</span>
+<span class="fc" id="L55">        existing.setEmail(changes.getEmail());</span>
+<span class="fc" id="L56">        return studentDtoMapper.toDto(studentRepository.save(existing));</span>
+    }
+
+    public void deleteStudent(Long id) {
+<span class="fc" id="L60">        studentRepository.delete(getStudentOrThrow(id));</span>
+<span class="fc" id="L61">    }</span>
+
+    // 404 si l'étudiant n'existe pas
+    private Student getStudentOrThrow(Long id) {
+<span class="fc" id="L65">        return studentRepository.findById(id)</span>
+<span class="fc" id="L66">                .orElseThrow(() -&gt; new EntityNotFoundException(&quot;Student with id &quot; + id + &quot; not found&quot;));</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.13.202504020838</span></div></body></html>
