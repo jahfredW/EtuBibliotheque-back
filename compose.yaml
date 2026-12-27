@@ -10,5 +10,9 @@ services:
       - '3306'
     volumes:
       - db_data:/var/lib/mysql
+  adminer:
+    image: adminer
+    ports:
+      - "8081:8080"
 volumes:
   db_data:
